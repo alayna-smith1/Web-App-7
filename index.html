@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Provo/Orem Amazing Race Creator</title>
+
+    <!-- Mapbox CSS -->
+    <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet" />
+
+    <!-- Mapbox JS + Geocoder -->
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+    <script src="https://unpkg.com/@mapbox/mapbox-gl-geocoder@4.8.0/dist/mapbox-gl-geocoder.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/@mapbox/mapbox-gl-geocoder@4.8.0/dist/mapbox-gl-geocoder.css" />
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        #geocoderFinal {
+            margin-top: 8px;
+        }
+
+        #finalLocationDisplay {
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        #map {
+            height: 400px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div>
+        <h3>Step 2 — Choose Final Destination</h3>
+
+        <!-- THIS is the working search box -->
+        <div id="geocoderFinal"></div>
+
+        <!-- Displays once selected -->
+        <div id="finalLocationDisplay">No final destination selected yet.</div>
+    </div>
+
+    <div id="map"></div>
+
+    <script>
+        mapboxgl.accessToken = "pk.eyJ1IjoiYW1hemluZ3JhY2UxMjMiLCJhIjoiY21qM2N4ZG9zMDM1dzNmcTIzbWtscWhzdCJ9.v5DG7RSgdhz4QJTiS-68Bw";
+
+        // Create the geocoder control for final
+        const geocoderFinal = new MapboxGeocoder({
+            accessToken: mapboxgl.accessToken,
+            placeholder: "Search final destination…",
+            mapboxgl: mapboxgl
+        });
+
+        // Add it to the page
+        document.getElementById("geocoderFinal").appendChild(geocoderFinal.onAdd());
+
+        // Variable to store final place
+        let finalPlaceData = null;
+
+        // Listen for selection
+        geocoderFinal.on('result', (event) => {
+            finalPlaceData = event.result; // full feature info
+            document.getElementById("finalLocationDisplay").innerText =
+                "Final: " + finalPlaceData.place_name;
+        });
+
+        // Create a map to show selection
+        const map = new mapboxgl.Map({
+            container: "map",
+            style: "mapbox://styles/mapbox/streets-v11",
+            center: [-111.65, 40.25], // Provo area
+            zoom: 11
+        });
+
+        // When final is selected, add marker
+        geocoderFinal.on('result', (event) => {
+            map.flyTo({ center: event.result.center, zoom: 13 });
+            new mapboxgl.Marker({ color: 'gold' })
+                .setLngLat(event.result.center)
+                .addTo(map);
+        });
+    </script>
+
+</body>
+
+</html>
